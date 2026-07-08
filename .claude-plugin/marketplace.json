@@ -1,0 +1,11 @@
+{
+  "name": "android-excellence",
+  "owner": { "name": "Ben", "email": "dquang0706@gmail.com" },
+  "plugins": [
+    {
+      "name": "android-excellence",
+      "source": "./",
+      "description": "Android best practices from Now in Android: 5 knowledge skills, 3 workflow skills, 1 review agent."
+    }
+  ]
+}
