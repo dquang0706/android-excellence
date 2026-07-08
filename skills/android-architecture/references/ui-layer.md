@@ -160,18 +160,22 @@ Each function launches a coroutine that writes through a repository; the resulti
 
 **Why:** `collectAsStateWithLifecycle` stops collecting when the composable's lifecycle drops below `STARTED` (e.g. app backgrounded) and resumes when it comes back, avoiding wasted work and unnecessary state updates while the UI isn't visible — `collectAsState()` has no such lifecycle awareness and keeps collecting regardless.
 
-**Representative usage pattern** (mirrors NIA's `ForYouScreen.kt` composable wiring; shortened):
+**NIA excerpt** (`ForYouScreen.kt`, shortened):
 
 ```kotlin
 @Composable
-fun ForYouRoute(viewModel: ForYouViewModel = hiltViewModel()) {
-    val feedState by viewModel.feedState.collectAsStateWithLifecycle()
+fun ForYouScreen(
+    onTopicClick: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ForYouViewModel = hiltViewModel(),
+) {
     val onboardingUiState by viewModel.onboardingUiState.collectAsStateWithLifecycle()
-
+    val feedState by viewModel.feedState.collectAsStateWithLifecycle()
     ForYouScreen(
-        feedState = feedState,
         onboardingUiState = onboardingUiState,
+        feedState = feedState,
         onTopicCheckedChanged = viewModel::updateTopicSelection,
+        // ...isSyncing, deep-link state, and remaining viewModel:: event callbacks
     )
 }
 ```

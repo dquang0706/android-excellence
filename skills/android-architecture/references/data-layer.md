@@ -157,16 +157,32 @@ internal class SyncWorker @AssistedInject constructor(
 
 **Why:** Proto DataStore is type-safe (schema-defined via protobuf), transactional, and exposes changes as `Flow`, so preference reads compose naturally with the rest of the offline-first `Flow` pipeline instead of requiring manual `SharedPreferences.Listener` wiring.
 
-**Representative usage** (mirrors NIA's `NiaPreferencesDataSource`, referenced from `OfflineFirstNewsRepository.kt`):
+**NIA excerpt** (`NiaPreferencesDataSource.kt`, shortened):
 
 ```kotlin
 class NiaPreferencesDataSource @Inject constructor(
     private val userPreferences: DataStore<UserPreferences>,
 ) {
-    val userData: Flow<UserData> = userPreferences.data.map { it.toUserData() }
+    val userData = userPreferences.data
+        .map {
+            UserData(
+                bookmarkedNewsResources = it.bookmarkedNewsResourceIdsMap.keys,
+                viewedNewsResources = it.viewedNewsResourceIdsMap.keys,
+                followedTopics = it.followedTopicIdsMap.keys,
+                useDynamicColor = it.useDynamicColor,
+                shouldHideOnboarding = it.shouldHideOnboarding,
+                // ...theme fields mapped from proto enums
+            )
+        }
 
-    suspend fun setShouldHideOnboarding(shouldHideOnboarding: Boolean) {
-        userPreferences.updateData { it.copy { this.shouldHideOnboarding = shouldHideOnboarding } }
+    suspend fun setTopicIdFollowed(topicId: String, followed: Boolean) {
+        userPreferences.updateData {
+            it.copy {
+                if (followed) followedTopicIds.put(topicId, true)
+                else followedTopicIds.remove(topicId)
+                updateShouldHideOnboardingIfNecessary()
+            }
+        } // in the real file this is wrapped in try/catch (IOException) with a Log.e
     }
 }
 ```
