@@ -25,7 +25,7 @@ Every finding MUST cite one rule ID below + `file:line`. Do not raise a finding 
 - [Should fix] UI-7 — `collectAsState()` used instead of `collectAsStateWithLifecycle()` to collect ViewModel state.
 - [Should fix] UI-5 — a `LazyColumn`/`LazyVerticalGrid`/`LazyVerticalStaggeredGrid` `items(...)` call is missing a stable `key` derived from the data (or `contentType` when the scope mixes item shapes).
 - [Should fix] UI-2 — a public composable is missing a `modifier: Modifier = Modifier` parameter in the expected position.
-- [Nit] UI-4 — a new screen-level composable has no `@Preview` (or equivalent catalog/visual-check entry) to allow visual verification without running the full app.
+- [Nit] UI-4 — a new screen-level composable has no `@Preview` (or equivalent catalog/visual-check entry) to allow visual verification without running the full app (closest available rule; UI-4 is catalog-level, not a literal `@Preview` rule).
 
 ## Coroutines / Kotlin
 
