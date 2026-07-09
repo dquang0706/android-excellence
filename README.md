@@ -1,88 +1,88 @@
 # android-excellence
 
-Plugin Claude Code chắt lọc best practices Android từ [Now in Android](https://github.com/android/nowinandroid) thành bộ skill + subagent. Mọi session làm việc với code Android trên máy của Ben — project greenfield lẫn codebase hiện có — sẽ tự áp dụng đúng chuẩn kiến trúc, modularization, Compose, testing và Kotlin conventions.
+A Claude Code plugin that distills Android best practices from [Now in Android](https://github.com/android/nowinandroid) into a set of skills plus a subagent. Every session working on Android code on Ben's machine — greenfield projects and existing codebases alike — automatically applies the right standards for architecture, modularization, Compose, testing, and Kotlin conventions.
 
-## Cài đặt
+## Installation
 
 ```
 /plugin marketplace add ~/Documents/GitHub/android-excellence
 /plugin install android-excellence@android-excellence
 ```
 
-Push repo này lên GitHub khi muốn chia sẻ cho team (marketplace add có thể trỏ sang URL GitHub thay vì đường dẫn local).
+Push this repo to GitHub when you want to share it with the team (the marketplace add can then point at the GitHub URL instead of the local path).
 
-## Danh sách skills + agent
+## Skills + agent
 
-8 skills (5 kiến thức, tự trigger theo nội dung đang code + 3 workflow, gọi bằng lệnh) và 1 subagent review.
+8 skills (5 knowledge skills that trigger automatically based on what you're coding + 3 workflow skills invoked by command) and 1 review subagent.
 
-| Tên | Loại | Khi nào dùng |
+| Name | Type | When to use |
 |---|---|---|
-| `android-architecture` | Kiến thức | Viết/sửa ViewModel, Repository, UseCase, data source, screen state — tự trigger |
-| `android-modularization` | Kiến thức | Tạo module mới, thêm dependency giữa modules, sửa `build.gradle.kts`/`settings.gradle.kts`/version catalog — tự trigger |
-| `android-compose` | Kiến thức | Viết/sửa UI Compose, theming, component — tự trigger |
-| `android-testing` | Kiến thức | Viết test, chọn test strategy, setup test infra — tự trigger |
-| `kotlin-conventions` | Kiến thức | Viết bất kỳ code Kotlin nào trong project Android (kể cả module JVM thuần) — tự trigger |
-| `new-feature` | Workflow | Gọi `/android-excellence:new-feature` khi cần scaffold một feature mới đúng chuẩn |
-| `new-project` | Workflow | Gọi `/android-excellence:new-project` khi bootstrap một project Android greenfield |
-| `android-review` | Workflow | Gọi `/android-review` trước khi merge để review diff theo checklist Android/Kotlin |
-| `android-reviewer` (agent) | Agent | Được `/android-review` dispatch tự động khi diff lớn (>~50 dòng); review độc lập với context sạch, trả finding theo `file:line` |
+| `android-architecture` | Knowledge | Writing/editing ViewModels, repositories, use cases, data sources, screen state — triggers automatically |
+| `android-modularization` | Knowledge | Creating new modules, adding dependencies between modules, editing `build.gradle.kts`/`settings.gradle.kts`/version catalogs — triggers automatically |
+| `android-compose` | Knowledge | Writing/editing Compose UI, theming, components — triggers automatically |
+| `android-testing` | Knowledge | Writing tests, choosing a test strategy, setting up test infrastructure — triggers automatically |
+| `kotlin-conventions` | Knowledge | Writing any Kotlin code in an Android project (including pure JVM modules) — triggers automatically |
+| `new-feature` | Workflow | Run `/android-excellence:new-feature` to scaffold a new feature the right way |
+| `new-project` | Workflow | Run `/android-excellence:new-project` to bootstrap a greenfield Android project |
+| `android-review` | Workflow | Run `/android-review` before merging to review a diff against the Android/Kotlin checklist |
+| `android-reviewer` (agent) | Agent | Dispatched automatically by `/android-review` when the diff is large (>~50 lines); reviews independently with clean context and returns findings by `file:line` |
 
-## Workflow hằng ngày
+## Daily workflow
 
-### A. Task mới (feature chưa tồn tại)
+### A. New task (feature doesn't exist yet)
 
-1. Mở session mới tại repo project. (Project có graphify: hook `post-checkout` tự đảm bảo graph mới; nếu nghi ngờ, so commit trong `GRAPH_REPORT.md` với `HEAD` — lệch thì chạy `graphify update .`.)
-2. Nêu yêu cầu. Yêu cầu lớn/mơ hồ — để `brainstorming` chạy trước, ra spec, rồi `writing-plans` ra plan file, rồi `executing-plans`.
-3. Đến bước tạo module/screen: gọi `/android-excellence:new-feature` để scaffold khung đúng chuẩn.
-4. Code phần thân: các knowledge skill tự trigger (không cần gọi tay), TDD dẫn nhịp viết test.
-5. Kết thúc: `verification-before-completion` (build + test + spotless) rồi `/android-review` rồi commit/PR.
+1. Open a new session in the project repo. (Projects with graphify: the `post-checkout` hook keeps the graph fresh; if in doubt, compare the commit in `GRAPH_REPORT.md` against `HEAD` — if they differ, run `graphify update .`.)
+2. State your requirement. Large or vague requirements — let `brainstorming` run first to produce a spec, then `writing-plans` to produce a plan file, then `executing-plans`.
+3. When it's time to create a module/screen: run `/android-excellence:new-feature` to scaffold the skeleton to standard.
+4. Code the body: the knowledge skills trigger automatically (no need to invoke them by hand), and TDD sets the rhythm for writing tests.
+5. Finish: `verification-before-completion` (build + test + spotless), then `/android-review`, then commit/PR.
 
-### B. Update feature có sẵn
+### B. Updating an existing feature
 
-1. Session mới — vào **Plan Mode** (Shift+Tab) để research trước khi sửa: dùng `graphify query "luồng X hoạt động thế nào"` / `explain "TenClass"` (nếu project có graph) thay vì grep hàng loạt, rồi Read đúng các file sẽ sửa, ra plan.
-2. Duyệt plan rồi execute. Nếu là bug — dùng `systematic-debugging` thay vì đoán-sửa.
-3. `/android-review` với scope branch diff, rồi verification, rồi commit.
+1. New session — enter **Plan Mode** (Shift+Tab) to research before editing: use `graphify query "how does flow X work"` / `explain "SomeClass"` (if the project has a graph) instead of grepping wholesale, then Read exactly the files you'll change, and produce a plan.
+2. Approve the plan, then execute. If it's a bug — use `systematic-debugging` instead of guess-and-fix.
+3. `/android-review` scoped to the branch diff, then verification, then commit.
 
-### C. Sau khi code xong — có cần ghi log không?
+### C. After coding — do you need to write a log?
 
-**Không cần log cấu trúc, vẫn cần log ý định:**
+**No structural logging needed, but intent logging still matters:**
 
-- **Bỏ:** viết tay changelog/docs mô tả cấu trúc (kiểu "module X giờ gọi Y") — graph tự cập nhật qua hook `post-commit` (hoặc chạy `graphify update .` nếu chưa cài hook; sửa docs/ảnh thì `graphify extract --update` cho semantic pass).
-- **Giữ:** plan file (cho task nhiều ngày — graph không biết "đang làm dở đến đâu"), commit message tốt (why của thay đổi), spec cho quyết định thiết kế. Graph chỉ biết code *đang thế nào*, không biết *vì sao*.
+- **Drop:** hand-written changelogs/docs describing structure (things like "module X now calls Y") — the graph updates itself via the `post-commit` hook (or run `graphify update .` if the hook isn't installed; for doc/image edits, `graphify extract --update` for the semantic pass).
+- **Keep:** plan files (for multi-day tasks — the graph doesn't know "how far along you are"), good commit messages (the *why* of a change), and specs for design decisions. The graph only knows what the code *is*, not *why*.
 
-### D. Khi nào clear session (`/clear`)
+### D. When to clear the session (`/clear`)
 
-- **Clear khi:** chuyển sang task không liên quan; vừa merge xong task cũ; context phình to vì exploration dài mà phần lớn không còn phục vụ việc hiện tại.
-- **KHÔNG clear giữa chừng** khi đang execute plan. Nếu buộc phải dừng: plan file + spec chính là state — session mới chỉ cần nói "tiếp tục plan `docs/plans/xxx.md`" là `executing-plans` nạp lại đủ context.
-- Quy tắc gọn: **1 task = 1 session**; task nhiều ngày = 1 plan file + nhiều session.
+- **Clear when:** switching to an unrelated task; you just merged the previous task; context has ballooned from a long exploration where most of it no longer serves the current work.
+- **Do NOT clear mid-stream** while executing a plan. If you must stop: the plan file + spec are the state — a new session just needs "continue plan `docs/plans/xxx.md`" and `executing-plans` reloads enough context.
+- Rule of thumb: **1 task = 1 session**; a multi-day task = 1 plan file + several sessions.
 
-### E. Đầu session cần gì để agent có context ngay
+### E. What the agent needs at the start of a session for immediate context
 
-- **Không cần gọi skill thủ công** — các knowledge skill tự trigger theo nội dung công việc; plugin cài 1 lần là có mặt ở mọi project.
-- Context tức thời đến từ **CLAUDE.md của project** (Claude Code tự nạp): lệnh build/test theo variant, bảng module, stack chính, mục graphify (nếu có). `new-project` tự sinh file này; project có sẵn thì dùng template ở [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) (hoặc chạy `/init` rồi bổ sung theo template).
-- Task tiếp diễn: câu đầu session nên trỏ thẳng vào plan/spec file đang dở.
+- **No manual skill invocation needed** — the knowledge skills trigger based on the content of the work; the plugin is installed once and is present in every project.
+- Immediate context comes from the **project's CLAUDE.md** (Claude Code loads it automatically): build/test commands per variant, module table, main stack, and a graphify section (if present). `new-project` generates this file for you; for an existing project, use the template at [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) (or run `/init` first, then fill in the rest from the template).
+- Continuing a task: the first message of the session should point straight at the in-progress plan/spec file.
 
-## Tích hợp với superpowers, graphify & skills có sẵn
+## Integration with superpowers, graphify & existing skills
 
-**Nguyên tắc phân vai:** superpowers = *process* (khi nào làm gì); android-excellence = *domain* (làm thế nào cho đúng chuẩn Android); graphify = *research* (hiểu cấu trúc codebase nhanh, per-project, optional). Process skill luôn chạy trước, domain skill áp dụng trong lúc thực thi.
+**Role split:** superpowers = *process* (when to do what); android-excellence = *domain* (how to do it to Android standard); graphify = *research* (understanding codebase structure fast, per-project, optional). Process skills always run first; domain skills apply during execution.
 
-| Tình huống | Thứ tự skill | Ghi chú chống conflict |
+| Situation | Skill order | Conflict-avoidance note |
 |---|---|---|
-| Build feature mới, yêu cầu chưa rõ | `brainstorming` → `writing-plans` → `executing-plans`; android-* trigger trong lúc code | `new-feature` có gate: chưa có design được duyệt thì không scaffold |
-| Research codebase trước khi plan | Plan Mode + `graphify query/explain/path` (nếu có graph) → `writing-plans` | Graphify thay grep ở pha research; khi **sửa** code vẫn phải Read nguyên file — graph không chứa nội dung code |
-| Viết code kèm test | `test-driven-development` quyết định *khi nào* viết test; `android-testing` quyết định *cách viết* (fakes, Turbine, Truth) | Bổ trợ, không thay thế |
-| Fix bug | `systematic-debugging` trước; android-* hỗ trợ pattern khi sửa | |
-| Review trước merge | `/android-review` cho rule Android; `requesting-code-review`/coderabbit cho review tổng quát | Hai lớp review khác mục đích — có thể chạy cả hai với PR lớn |
+| Building a new feature, requirements unclear | `brainstorming` → `writing-plans` → `executing-plans`; android-* triggers while coding | `new-feature` has a gate: it won't scaffold until there's an approved design |
+| Researching a codebase before planning | Plan Mode + `graphify query/explain/path` (if a graph exists) → `writing-plans` | Graphify replaces grep in the research phase; when **editing** code, still Read the whole file — the graph doesn't contain code contents |
+| Writing code with tests | `test-driven-development` decides *when* to write tests; `android-testing` decides *how* (fakes, Turbine, Truth) | Complementary, not a replacement |
+| Fixing a bug | `systematic-debugging` first; android-* supports the patterns while fixing | |
+| Reviewing before merge | `/android-review` for Android rules; `requesting-code-review`/coderabbit for general review | Two review layers with different purposes — run both on large PRs |
 
-Bảng đầy đủ (bao gồm case "Feature nhỏ, yêu cầu đã rõ", "Claim xong task", "Edge-to-edge/Navigation 3/AGP 9") nằm trong spec thiết kế tại `docs/superpowers/specs/2026-07-08-android-excellence-plugin-design.md` §7.
+The full table (including "small feature, requirements already clear", "claiming a task is done", and "edge-to-edge/Navigation 3/AGP 9") is in the design spec at `docs/superpowers/specs/2026-07-08-android-excellence-plugin-design.md` §7.
 
-## CLAUDE.md cho project có sẵn
+## CLAUDE.md for an existing project
 
-Project mới bootstrap bằng `/android-excellence:new-project` sẽ tự có `CLAUDE.md`. Với project **đã tồn tại**, copy template tại [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) vào root project rồi điền lệnh build/test/lint theo variant, bảng module, stack chính — đây chính là nguồn context đầu session (xem mục E ở trên). Có thể chạy `/init` trước để Claude Code tự phát hiện một phần, rồi bổ sung phần còn thiếu theo template.
+A project bootstrapped with `/android-excellence:new-project` already has a `CLAUDE.md`. For an **existing** project, copy the template at [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) into the project root, then fill in the build/test/lint commands per variant, the module table, and the main stack — this is exactly the session-start context source (see section E above). You can run `/init` first to let Claude Code detect part of it automatically, then add the missing pieces from the template.
 
-## Phase sau (ngoài phạm vi hiện tại)
+## Later phases (out of current scope)
 
-- Hook tự chạy `spotlessApply` sau khi edit file Kotlin.
-- Skill CI/CD (GitHub Actions kiểu Now in Android), benchmark/baseline profiles.
-- Skill riêng cho Navigation 3 migration (hiện đã có skill `navigation-3` cài sẵn trên máy, dùng trực tiếp).
-- Tự động cài graphify trong `new-project` (hiện chỉ ghi hướng dẫn trong README — cài hay không là quyết định per-project của user).
+- A hook that runs `spotlessApply` automatically after editing a Kotlin file.
+- A CI/CD skill (Now in Android-style GitHub Actions), plus benchmark/baseline profiles.
+- A dedicated skill for Navigation 3 migration (the `navigation-3` skill is already installed on the machine — use it directly).
+- Auto-installing graphify in `new-project` (currently only documented in this README — whether to install it is a per-project decision by the user).
