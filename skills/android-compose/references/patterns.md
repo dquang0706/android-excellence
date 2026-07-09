@@ -88,6 +88,8 @@ Note the shape from UI-1/the two-layer-screens principle: the route-level `ForYo
 
 **Transfer note:** `collectAsStateWithLifecycle` comes from a Jetpack lifecycle artifact, independent of DI/networking stack — it applies unchanged under any backend.
 
+> Sync note: this rule intentionally mirrors ARCH-6 in the android-architecture skill (skills load independently). If you change one, change both.
+
 ---
 
 ### UI-8: Adaptive layout (list-detail vs. single pane) is decided at the route/app level from `WindowAdaptiveInfo`, not inside a feature screen
@@ -123,7 +125,7 @@ fun NiaApp(
 
 ### UI-9: Edge-to-edge insets consumed via the `Modifier.safeDrawingPadding()` / `WindowInsets.safeDrawing` family
 
-**Rule:** When content needs to avoid system bars (status bar, navigation bar, IME), apply insets locally with the `safeDrawing`-family APIs — `Modifier.safeDrawingPadding()`, or `WindowInsets.safeDrawing` combined with `Modifier.windowInsetsPadding(...)` / `Modifier.windowInsetsBottomHeight(...)` for a spacer — rather than disabling edge-to-edge or hardcoding padding values guessed from a status/nav bar height.
+**Rule:** When content needs to avoid system bars (status bar, navigation bar, IME), apply insets locally with the `safeDrawing`-family APIs — `Modifier.safeDrawingPadding()`, or `WindowInsets.safeDrawing` combined with `Modifier.windowInsetsPadding(...)` / `Modifier.windowInsetsBottomHeight(...)` for a spacer — rather than disabling edge-to-edge or hardcoding padding values guessed from a status/nav bar height. Note that NIA itself only uses the `WindowInsets.safeDrawing` + `windowInsetsPadding`/`windowInsetsBottomHeight` form shown in the excerpt below — it never calls `Modifier.safeDrawingPadding()`, which exists in Compose Foundation.
 
 **Why:** These APIs read the actual current system-bar/IME insets from the window at composition time, so the padding adapts correctly across devices, orientations, and gesture-vs-button navigation modes — a hardcoded padding value is guaranteed to be wrong on some device.
 

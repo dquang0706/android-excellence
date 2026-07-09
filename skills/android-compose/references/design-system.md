@@ -46,6 +46,8 @@ fun LazyStaggeredGridScope.newsFeed(
 
 **Transfer note:** The module names are NIA's; the rule is the split itself — one layer of pure, model-ignorant components, one layer of composite components that combine those primitives with your app's own domain types. Keep the boundary regardless of what you call the two modules.
 
+> Sync note: this rule intentionally mirrors MOD-1 in the android-modularization skill (skills load independently). If you change one, change both.
+
 ---
 
 ### UI-2: Design-system components wrap Material 3 with a fixed parameter shape: content slot(s), `modifier`, `enabled`

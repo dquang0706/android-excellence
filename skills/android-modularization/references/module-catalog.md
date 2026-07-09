@@ -29,6 +29,8 @@ Responsibilities of NIA's `core:*` modules, and the feature `api`/`impl` split. 
 
 **Transfer note:** The specific module names are NIA's; the shape generalizes — one JVM-only model module, one utility module, one module per infrastructure concern (network, local DB, preferences), one design-system module split from a data-aware UI-components module, one navigation-contracts module. Rename to fit your domain, but keep `core` modules ignorant of `feature` and `app`.
 
+> Sync note: this rule intentionally mirrors UI-1 in the android-compose skill (skills load independently). If you change one, change both.
+
 ---
 
 ### MOD-2: Every feature is split into `api` (navigation keys only) and `impl` (everything else)

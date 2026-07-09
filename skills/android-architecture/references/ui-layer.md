@@ -181,3 +181,5 @@ fun ForYouScreen(
 ```
 
 **Transfer note:** `collectAsStateWithLifecycle` comes from `androidx.lifecycle:lifecycle-runtime-compose` — it is unrelated to DI/networking choices and applies unchanged under any backend stack.
+
+> Sync note: this rule intentionally mirrors UI-7 in the android-compose skill (skills load independently). If you change one, change both.
