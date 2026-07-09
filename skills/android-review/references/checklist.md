@@ -16,7 +16,8 @@ Every finding MUST cite one rule ID below + `file:line`. Do not raise a finding 
 - [Blocker] ARCH-3 — Android framework type (`Context`, `Activity`, `Fragment`, `View`, etc.) referenced in a ViewModel, beyond the sanctioned `SavedStateHandle`.
 - [Should fix] ARCH-12 — `try/catch` wrapped around a data stream inside the ViewModel instead of surfacing errors inside the stream itself (`catch` / `Result`).
 - [Should fix] ARCH-15 — pass-through use case: `invoke` body does nothing but forward a single repository call unchanged (over-engineering — inject the repository directly instead).
-- [Nit] ARCH-14 — interface with a single implementation and no test-double/build-flavor/strategy reason to exist (over-engineering — the abstraction has no justified second implementation).
+- [Nit] ARCH-14 — a use case created without justification: it neither combines multiple repositories nor is reused across ≥2 ViewModels (over-engineering — ARCH-14 says add a use case only when one of those holds).
+- [Nit] ARCH-15 — an interface with a single implementation and no test-double/build-flavor/strategy reason to exist (closest available rule; ARCH-15 targets pass-through use cases specifically, but shares the anti-over-engineering intent — no dedicated single-impl-interface rule exists).
 
 ## Compose
 

@@ -51,9 +51,9 @@ Do not propose refactors outside the diff's scope, even if you notice unrelated 
 Group findings under exactly these headings, in this order, matching the checklist's severity vocabulary verbatim:
 
 ```
-## Blockers
+## Blocker
 ## Should fix
-## Nits
+## Nit
 ```
 
 Within each section, list findings in file order. Omit a section entirely if it has no findings.
