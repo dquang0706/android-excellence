@@ -1,6 +1,6 @@
 ---
 name: kotlin-conventions
-description: Use when writing any Kotlin code in an Android project, including pure JVM modules — cross-cutting rules for coroutines and Flow, dispatcher injection, Result-based error handling, naming, dependency injection, and immutability.
+description: Use when editing any .kt file in a project that uses the Android Gradle plugin (com.android.*), including small fixes and its pure JVM modules; not for Kotlin projects without Android — cross-cutting rules for coroutines and Flow, dispatcher injection, Result-based error handling, naming, dependency injection, and immutability.
 ---
 
 # Kotlin Conventions

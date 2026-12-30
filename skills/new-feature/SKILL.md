@@ -1,6 +1,6 @@
 ---
 name: new-feature
-description: Use when scaffolding a new feature module in an Android project — creates api/impl modules or matches existing structure, ViewModel, screen, navigation wiring, and test skeletons following Now in Android patterns.
+description: Use when scaffolding a new feature module in an Android project, not when changing an existing feature — creates api/impl modules or matches existing structure, ViewModel, screen, navigation wiring, and test skeletons following Now in Android patterns.
 ---
 
 # New Feature
@@ -22,7 +22,8 @@ dependencies, its scope — in this conversation or a linked spec/plan?
 
 - **If yes:** continue to step 2.
 - **If no, or unclear:** STOP. Do not scaffold anything yet. Run `superpowers:brainstorming`
-  first to establish requirements and design. Only return to this skill once that's settled.
+  first to establish requirements and design (if that skill is not installed, settle the
+  screens, data and scope with the user yourself). Only return to this skill once that's settled.
   Do not skip this gate to save time — scaffolding the wrong shape is more expensive to undo
   than asking first.
 
@@ -96,13 +97,10 @@ Per `android-testing`:
 - Screenshot test for `<Name>Screen` — only if the project already has Roborazzi configured
   (check `build.gradle.kts` / version catalog from step 3); skip silently if it doesn't.
 
-### 7. Verify
+### 7. Verify and review
 
-- Read the project's `CLAUDE.md` (repo root) to find the real build command and variant for
-  this project — do not guess a generic Gradle invocation.
-- Run the build for the new module(s), e.g. `./gradlew :feature:<name>:impl:assembleDemoDebug`
-  substituted with whatever variant `CLAUDE.md` documents.
-- Run `spotlessApply` (or the project's equivalent formatter task) if the project has one
-  configured.
-- Report back: files created (as a list), and the build result (pass/fail, with the failing
-  output if it failed).
+- Run `android-verify`: build and test the new module(s) with the commands and variant from
+  the project's `CLAUDE.md`, then open the new screen in the running app.
+- Run `android-review`, which formats the code and records the review. Commits of unreviewed
+  Kotlin are blocked.
+- Report back: files created (as a list), the verification report, and any open findings.

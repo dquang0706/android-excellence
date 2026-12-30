@@ -71,12 +71,14 @@ in the module table and commands to match the actual modules created in step 2-3
 Run `./gradlew assembleDebug` (or the flavor-specific variant, e.g.
 `./gradlew assemble{{VARIANT}}Debug`, only if flavors were requested). This must succeed
 before handing off — a skeleton that doesn't compile is worse than no skeleton. If it fails,
-fix the generated files and re-run; do not hand off a red build.
+fix the generated files and re-run; do not hand off a red build. Then follow `android-verify`
+to launch the app once, or report that no device was available.
 
 ### 6. Suggest, don't run
 
 After a green build, suggest as next steps — do not execute them yourself:
-- `git init` (and an initial commit)
+- `git init`, then `android-review`, then an initial commit (the review ledger needs a Git
+  repository, and commits of unreviewed Kotlin are blocked)
 - Installing graphify, if the user wants structural-query support for this codebase later
   (optional, a per-project decision — not required for the skeleton to work)
 

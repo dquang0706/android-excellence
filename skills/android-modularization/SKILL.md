@@ -1,6 +1,6 @@
 ---
 name: android-modularization
-description: Use when creating Gradle modules, adding dependencies between modules, or editing build.gradle.kts, settings.gradle.kts, or version catalogs in an Android project — enforces module dependency rules and convention plugins.
+description: Use when creating Gradle modules, adding dependencies, or editing any *.gradle.kts file (build.gradle.kts, settings.gradle.kts) or version catalog in an Android project — enforces module dependency rules and convention plugins.
 ---
 
 # Android Modularization

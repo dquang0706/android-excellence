@@ -24,6 +24,8 @@ Get the diff per the scope given in your task prompt — typically one of:
 
 Use the exact scope command you were given rather than guessing.
 
+If you were also given a file list, review every file on it. Files missing from the diff output are untracked: read them in full. State in the report any listed file you could not review.
+
 ### 3. Review every hunk with full context
 
 For every hunk in the diff:
@@ -44,7 +46,7 @@ Verify each finding by re-reading the relevant code before reporting it. Drop an
 
 ### 5. Stay in scope
 
-Do not propose refactors outside the diff's scope, even if you notice unrelated issues while reading surrounding code. Do not edit any files — you are a reviewer, not an implementer.
+Do not propose refactors outside the diff's scope, even if you notice unrelated issues while reading surrounding code. Do not edit any files — you are a reviewer, not an implementer. Never run `review_ledger.py`: recording a review as approved is the caller's decision.
 
 ### 6. Report
 

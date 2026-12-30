@@ -1,50 +1,72 @@
 ---
 name: android-review
-description: Use when reviewing Android or Kotlin code changes for best-practice compliance — checks architecture, module boundaries, Compose patterns, testing, and conventions against a Now-in-Android-derived checklist.
+description: Use when reviewing Android or Kotlin code changes, before committing Kotlin files, or when a commit was blocked for missing review — checks architecture, module boundaries, Compose patterns, testing, and conventions against a Now-in-Android-derived checklist and records which file contents were reviewed.
 ---
 
 # Android Review
 
 This is a domain-specific review layer; it does not replace general review processes (`requesting-code-review`, coderabbit, human review) — both can and should run on large PRs. This skill only checks conformance to the Android/Kotlin patterns codified in `references/checklist.md`; it does not check business logic correctness, security, or general code quality.
 
+## Scope
+
+- **Default — uncommitted changes:** every changed Kotlin file, **including untracked files**, which `git diff HEAD` omits. Follow the full procedure below.
+- **Branch or PR:** `git diff main...HEAD` (or the repo's actual default branch) or `gh pr diff <n>`, when the user names one. Do steps 3–4 only: the ledger covers uncommitted changes, so do not take or approve a snapshot.
+
+Ask the user only if the scope is genuinely ambiguous. Otherwise pick the obvious scope and proceed.
+
 ## Procedure
 
-### 1. Determine scope
+### 1. Format
 
-Figure out what to review, in this priority order:
+Run the project's formatter if it has one (e.g. `./gradlew spotlessApply`; check `CLAUDE.md`). Formatting after the review changes the files and invalidates it.
 
-- **Uncommitted diff:** `git diff HEAD` (or `git diff --stat HEAD` first to size it).
-- **Branch diff:** `git diff main...HEAD` (or the repo's actual default branch) when the user refers to "this branch" or there's no uncommitted diff.
-- **PR:** `gh pr diff <n>` when the user names a PR number or URL.
+### 2. Take a snapshot
 
-Ask the user only if the scope is genuinely ambiguous (e.g. no uncommitted changes, no clear branch, no PR mentioned). Otherwise pick the obvious scope and proceed.
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/review_ledger.py" snapshot
+```
 
-### 2. Size the diff and choose inline vs. agent
+It prints a snapshot ID and the files to review. If other agents are editing the same checkout, add the paths you changed (`snapshot <path>...`) so you review only your own files.
 
-Count changed lines (`git diff --stat` or equivalent for the chosen scope).
+### 3. Review every file in the snapshot
 
-- **Diff < ~50 changed lines:** review inline. Read `references/checklist.md` (path relative to this skill) and walk the diff against every applicable entry.
-- **Diff ≥ ~50 changed lines:** dispatch the `android-reviewer` agent (Agent tool). Pass it:
-  - the scope command to run (e.g. `git diff main...HEAD`, `gh pr diff 42`), so it pulls the diff itself with full context rather than reviewing a pasted fragment.
-  - an explicit instruction to read the checklist at `${CLAUDE_PLUGIN_ROOT}/skills/android-review/references/checklist.md` before reviewing.
+Choose the reviewer:
 
-The ~50-line threshold is a guideline, not a hard cutoff — prefer the agent for anything that touches multiple files or modules even if the raw line count is smaller, since cross-file/module-boundary checks need broader context than a single hunk.
+- **You are a subagent:** always review inline.
+- **Main session, under ~50 changed lines in one module:** review inline.
+- **Otherwise:** dispatch the `android-excellence:android-reviewer` agent (Agent tool). Pass the scope command (e.g. `git diff HEAD`; none if the repository has no commits yet), the snapshot's file list, and an instruction to read `${CLAUDE_PLUGIN_ROOT}/skills/android-review/references/checklist.md` first.
 
-### 3. Relay findings
+Inline means: read `references/checklist.md`, then check each changed file against every applicable entry. Read untracked files in full.
 
-Group every finding under exactly one of three headings: **Blocker**, **Should fix**, **Nit** — matching the checklist's severity vocabulary verbatim. Within each group, list findings in file order.
+### 4. Report and fix findings
 
-Each finding must include:
+Group every finding under exactly one of three headings: **Blocker**, **Should fix**, **Nit** — matching the checklist's severity vocabulary verbatim. Within each group, list findings in file order. Each finding must include:
+
 - the rule ID it violates (e.g. `ARCH-5`)
 - `file:line`
 - a one-sentence description of the defect
-- a concrete fix (not just "fix this" — state what the corrected code should do)
+- a concrete fix (state what the corrected code should do)
 
-If a default severity was raised or lowered, add a one-line justification (see the checklist's escalation note).
+If a default severity was raised or lowered, add a one-line justification (see the checklist's escalation note). If there are no findings, say so plainly — do not manufacture nits to appear thorough.
 
-If there are no findings, say so plainly — do not manufacture nits to appear thorough.
+Fix every Blocker. Fix each "Should fix", or tell the user why it stays.
+
+### 5. Approve the snapshot
+
+Once no Blocker remains:
+
+```bash
+python3 "${CLAUDE_PLUGIN_ROOT}/scripts/review_ledger.py" approve <id>
+```
+
+Approving states that every file in the snapshot was read against the checklist. Never approve files nobody read.
+
+### 6. Repeat for changed files
+
+If `approve` lists files under `needs another look:`, they changed since the snapshot, usually because you fixed a finding. Repeat from step 2, reviewing only those files, until nothing is listed.
 
 ## Notes
 
-- Every finding must map to a rule ID in `references/checklist.md`. If something looks wrong but isn't on the checklist, mention it separately as a general observation, not as a checklist finding — this skill's scope is the checklist, not free-form review.
+- Every finding must map to a rule ID in `references/checklist.md`. If something looks wrong but isn't on the checklist, mention it separately as a general observation, not as a checklist finding.
 - Do not propose refactors outside the diff's scope.
+- Runtime behavior is not covered here. `android-verify` comes before this skill.

@@ -14,6 +14,14 @@ flavors were requested), and edit the module table to match what was actually ge
 <!-- One-liner: what this app does. Replace this line. -->
 {{APP_NAME}} is a native Android application written in Kotlin.
 
+## Workflow
+
+Every Kotlin change goes through three checkpoints:
+
+1. **Load** the matching `android-excellence` skill before editing.
+2. **Verify** with `android-verify`: build, test, and exercise the changed flow.
+3. **Review** with `android-review` before committing; it runs the formatter first. A hook blocks unreviewed Kotlin.
+
 ## Architecture
 
 - **UI:** Jetpack Compose with Material 3.

@@ -1,6 +1,6 @@
 ---
 name: android-testing
-description: Use when writing tests for Android or Kotlin code, choosing a test strategy, or setting up test infrastructure — enforces test doubles (fakes) instead of mocking frameworks, Turbine for Flow assertions, and screenshot tests.
+description: Use when writing or editing tests for Android or Kotlin code (any file under test/ or androidTest/), choosing a test strategy, or setting up test infrastructure — enforces test doubles (fakes) instead of mocking frameworks, Turbine for Flow assertions, and screenshot tests.
 ---
 
 # Android Testing

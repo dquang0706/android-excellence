@@ -1,6 +1,6 @@
 ---
 name: android-architecture
-description: Use when writing or modifying Android ViewModels, repositories, use cases, data sources, or screen state — enforces official Android architecture, three layers, unidirectional data flow, Kotlin Flow streams, and offline-first data.
+description: Use when writing or modifying Android ViewModels, repositories, use cases, data sources, or screen state, including any file named *ViewModel, *Repository, *UseCase, *DataSource, or *Dao — enforces official Android architecture, three layers, unidirectional data flow, Kotlin Flow streams, and offline-first data.
 ---
 
 # Android Architecture

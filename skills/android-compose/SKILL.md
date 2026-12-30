@@ -1,6 +1,6 @@
 ---
 name: android-compose
-description: Use when writing or modifying Jetpack Compose UI — screens, components, theming, previews — enforces stateless composables, state hoisting, design-system components, and Material 3 patterns.
+description: Use when writing or modifying Jetpack Compose UI — screens, components, theming, previews, or any file containing @Composable — enforces stateless composables, state hoisting, design-system components, and Material 3 patterns.
 ---
 
 # Android Compose

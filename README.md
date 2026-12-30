@@ -1,6 +1,6 @@
 # android-excellence
 
-A Claude Code plugin that distills Android best practices from [Now in Android](https://github.com/android/nowinandroid) into skills + a review subagent. It automatically applies the right standards for architecture, modularization, Compose, testing, and Kotlin on every Android session.
+A Claude Code plugin that distills Android best practices from [Now in Android](https://github.com/android/nowinandroid) into skills + a review subagent. Hooks bring the standards for architecture, modularization, Compose, testing, and Kotlin into every Android session and block commits of unreviewed Kotlin.
 
 ## Install
 
@@ -9,44 +9,54 @@ A Claude Code plugin that distills Android best practices from [Now in Android](
 /plugin install android-excellence@android-excellence
 ```
 
+Start a new session afterwards so the hooks load.
+
+- **Required:** Git and `python3` 3.9 or later on the `PATH`.
+- **Recommended:** the [superpowers](https://github.com/obra/superpowers) plugin, for the planning, debugging and TDD steps mentioned below. The three checkpoints work without it.
+- **Optional:** the `android` CLI for `android-verify` (it falls back to `adb`), and graphify.
+
 ## Skills & agent
 
-| Name | Type | Trigger |
+| Name | Type | Use for |
 |---|---|---|
-| `android-architecture` | 🤖 auto | ViewModels, repositories, use cases, data sources, screen state |
-| `android-modularization` | 🤖 auto | New modules, `build.gradle.kts` / `settings.gradle.kts` / version catalog changes |
-| `android-compose` | 🤖 auto | Compose UI, theming, components |
-| `android-testing` | 🤖 auto | Writing tests, test strategy |
-| `kotlin-conventions` | 🤖 auto | Any Kotlin code in the project |
-| `new-feature` | ⌨️ `/android-excellence:new-feature` | Scaffold a new feature |
-| `new-project` | ⌨️ `/android-excellence:new-project` | Bootstrap a greenfield project |
-| `android-review` | ⌨️ `/android-review` | Review a diff against the Android/Kotlin checklist |
-| `android-reviewer` | 🧑‍⚖️ subagent | Auto-dispatched by `/android-review` on large diffs (>~50 lines) |
+| `android-architecture` | 📘 knowledge | ViewModels, repositories, use cases, data sources, screen state |
+| `android-modularization` | 📘 knowledge | New modules, `build.gradle.kts` / `settings.gradle.kts` / version catalog changes |
+| `android-compose` | 📘 knowledge | Compose UI, theming, components |
+| `android-testing` | 📘 knowledge | Writing tests, test strategy |
+| `kotlin-conventions` | 📘 knowledge | Any `.kt` file |
+| `new-feature` | ⌨️ workflow | Scaffold a new feature |
+| `new-project` | ⌨️ workflow | Bootstrap a greenfield project |
+| `android-verify` | ⌨️ workflow | Build, test, and exercise a change in the running app |
+| `android-review` | ⌨️ workflow | Review changes against the checklist and record what was reviewed |
+| `android-reviewer` | 🧑‍⚖️ subagent | Dispatched by `android-review` from the main session for larger diffs (~50+ lines) |
 
-## Daily workflow
+## Workflow: three checkpoints
 
-```mermaid
-flowchart TD
-    A([New session]) --> B{Feature exists?}
+| Checkpoint | Rule | How it is held |
+|---|---|---|
+| 1. **Load** | Load the matching skill before editing Kotlin or Gradle Kotlin files | Rules card in every session and subagent, plus a reminder on edit |
+| 2. **Verify** | Build, test, and exercise the changed flow | `android-verify`; not enforced by a hook |
+| 3. **Review** | Format, then review the final content of each changed file before committing | `git commit` is blocked until `android-review` has covered it |
 
-    B -- No --> C[State the requirement]
-    C --> D{Clear & small?}
-    D -- No --> E[brainstorming → writing-plans → executing-plans]
-    D -- Yes --> F[/android-excellence:new-feature/]
-    E --> F
-    F --> G[Code — auto skills trigger + TDD]
+How you start depends on the task: `brainstorming` → `writing-plans` for unclear or large work, `systematic-debugging` for bugs, `new-feature` to scaffold a new module, or a direct edit for small changes. The three checkpoints apply to all of them.
 
-    B -- Yes --> H[Plan Mode: research with graphify\nor Read the files]
-    H --> I{Bug?}
-    I -- Yes --> J[systematic-debugging]
-    I -- No --> K[Edit + implement]
-    J --> K
+## Hooks
 
-    G --> L[verification-before-completion]
-    K --> L
-    L --> M[/android-review/]
-    M --> N[Commit / PR]
-```
+The hooks need `python3` (3.9 or later) on the `PATH`, never run Gradle, and do nothing outside Android projects.
+
+| Hook | What it does |
+|---|---|
+| Session and subagent start | Adds a one-page rules card. It returns after `/clear` and compaction |
+| Kotlin edit | Names the matching skill, once per skill, if it is not loaded |
+| Before `git commit` | Blocks the commit if a Kotlin file it includes has not been reviewed in its current form |
+| After `git commit` | Reports unreviewed Kotlin the first check could not see, such as files written by the same command |
+
+- **What counts as reviewed:** the exact content of each file. One review can cover several commits; editing a file afterwards means only that file needs another look.
+- **Where it is stored:** `.git/android-excellence/`, shared by all worktrees and never committed.
+- **Skipping a review:** ask Claude to commit without one. It runs `AE_SKIP_REVIEW=1 git commit …` and Claude Code asks you to confirm.
+- **Limits:** commits made outside Claude Code are not checked. Merges, rebases, cherry-picks and reverts are never blocked. If a hook fails, the action goes ahead.
+
+## Between tasks
 
 **Logging after coding:**
 - **Skip** hand-written changelogs describing structure — the graph updates itself (`post-commit` hook, or `graphify update .`).
@@ -54,7 +64,7 @@ flowchart TD
 
 **Clearing sessions (`/clear`):** clear when switching tasks or after a merge; never mid-plan-execution — the plan file is the state to resume from. Rule of thumb: 1 task = 1 session, 1 multi-day task = 1 plan file + several sessions.
 
-**Session start context:** knowledge skills trigger automatically, no manual invocation needed. Real context comes from the project's `CLAUDE.md` (auto-loaded by Claude Code) — generated by `new-project`, or copy the template at [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) for existing projects (run `/init` first, then fill the gaps).
+**Session start context:** project context comes from the project's `CLAUDE.md` (auto-loaded by Claude Code) — generated by `new-project`, or copy the template at [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) for existing projects (run `/init` first, then fill the gaps).
 
 ## Working alongside superpowers & graphify
 
@@ -62,7 +72,7 @@ flowchart TD
 
 | Situation | Skill order | Note |
 |---|---|---|
-| New feature, requirements unclear | `brainstorming` → `writing-plans` → `executing-plans`; android-* triggers while coding | `new-feature` won't scaffold until a design is approved |
+| New feature, requirements unclear | `brainstorming` → `writing-plans` → `executing-plans`; android-* skills while coding | `new-feature` won't scaffold until a design is approved |
 | Researching before planning | Plan Mode + `graphify query/explain/path` → `writing-plans` | Graphify replaces grep for research; still Read full files when **editing** |
 | Writing code with tests | `test-driven-development` decides *when*; `android-testing` decides *how* | Complementary |
 | Fixing a bug | `systematic-debugging` first; android-* supports the fix | |
@@ -74,8 +84,11 @@ Full table (small features, "done" criteria, edge-to-edge/Navigation 3/AGP 9 cas
 
 Projects bootstrapped with `/android-excellence:new-project` already have one. For an existing project, copy [`skills/new-project/references/claude-md-template.md`](skills/new-project/references/claude-md-template.md) into the project root and fill in build/test/lint commands, the module table, and the main stack. Run `/init` first to auto-detect part of it.
 
+## Development
+
+`bash scripts/validate.sh` checks the plugin structure and runs the hook tests.
+
 ## Roadmap
 
-- Auto-run `spotlessApply` after editing a Kotlin file.
-- CI/CD skill (Now in Android-style GitHub Actions) + benchmark/baseline profiles.
-- Dedicated Navigation 3 migration skill (use the existing `navigation-3` skill directly for now).
+- **v0.3 — content refresh:** current library versions proven by a sample build, Navigation 3 deep links, stricter Gradle settings, and a "check the current docs first" rule for fast-moving APIs.
+- **v0.4 — CI/CD:** an `android-ci` skill for GitHub Actions, with screenshot tests, emulator tests, and baseline profiles as options.
