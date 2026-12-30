@@ -42,6 +42,7 @@ You can also start a step yourself:
 | Add a new feature module | `/android-excellence:new-feature` |
 | Check that a change works in the app | `/android-excellence:android-verify` |
 | Review my changes, a branch or a PR | `/android-excellence:android-review` |
+| Set up GitHub Actions checks | `/android-excellence:android-ci` |
 
 ## Questions
 
@@ -63,5 +64,4 @@ Add a `CLAUDE.md` with your build and test commands. Run `/init`, or start from 
 ## More
 
 - [How it works](docs/how-it-works.md): skills, hooks, limits, and using it with other plugins
-- [Test results](docs/evals/2026-12-30-v0.2.md): v0.2 compared with v0.1
-- **Next:** GitHub Actions setup (v0.4)
+- Test results: [workflow hooks](docs/evals/2026-12-30-v0.2.md) (v0.2), [GitHub Actions setup](docs/evals/2026-12-30-v0.4.md) (v0.4)

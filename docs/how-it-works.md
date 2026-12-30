@@ -13,6 +13,7 @@ For installation and everyday use, see the [README](../README.md).
 | `android-testing` | Tests and test strategy |
 | `android-verify` | Building, testing and trying a change in the running app |
 | `android-review` | Reviewing changes against the [checklist](../skills/android-review/references/checklist.md) |
+| `android-ci` | Setting up or fixing GitHub Actions checks |
 | `new-feature` | Scaffolding a new feature module |
 | `new-project` | Starting a new Android project |
 | `android-reviewer` (agent) | Larger reviews, dispatched by `android-review` |

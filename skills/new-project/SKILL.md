@@ -74,6 +74,7 @@ to launch the app once, or report that no device was available.
 After a green build, suggest as next steps — do not execute them yourself:
 - `git init`, then `android-review`, then an initial commit (the review ledger needs a Git
   repository, and commits of unreviewed Kotlin are blocked)
+- `android-ci`, if the project will be hosted on GitHub
 
 ## Reference map
 

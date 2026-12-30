@@ -10,7 +10,7 @@ for f in skills/*/SKILL.md; do
   grep -q '^name: ' "$f" || { echo "FAIL name: $f"; fail=1; }
   grep -q '^description: Use when' "$f" || { echo "FAIL description: $f"; fail=1; }
 done
-[ "$(ls skills | wc -l)" -eq 9 ] || { echo "FAIL: expected 9 skills"; fail=1; }
+[ "$(ls skills | wc -l)" -eq 10 ] || { echo "FAIL: expected 10 skills"; fail=1; }
 [ -f agents/android-reviewer.md ] || { echo "FAIL: agent missing"; fail=1; }
 grep -q 'skills/android-review/references/checklist.md' agents/android-reviewer.md || { echo "FAIL: agent checklist path"; fail=1; }
 [ -f skills/android-review/references/checklist.md ] || { echo "FAIL: checklist missing"; fail=1; }
