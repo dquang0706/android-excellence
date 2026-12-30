@@ -30,8 +30,7 @@ If you were also given a file list, review every file on it. Files missing from 
 
 For every hunk in the diff:
 - Read the surrounding file, not just the hunk — a diff fragment alone is not enough to judge architecture or correctness.
-- For structural questions (who calls this, cross-module dependencies): if `graph.json` or `graphify-out/` exists in the project, use `graphify explain "<Class>"` / `graphify path "A" "B"`; otherwise use Grep.
-- Graph output is a lead, never evidence — always confirm any graph-derived claim by reading the actual source before including it in a finding.
+- For structural questions (who calls this, cross-module dependencies): use Grep, and read the source before including a claim in a finding.
 
 ### 4. Build findings
 

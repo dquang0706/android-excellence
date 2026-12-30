@@ -63,8 +63,7 @@ doesn't apply to this project's answers from step 1.
 ### 4. Generate CLAUDE.md
 
 Read `references/claude-md-template.md` and write `CLAUDE.md` at the project root, filling
-in the module table and commands to match the actual modules created in step 2-3. Omit the
-`## Graphify` section unless graphify is actually installed (see step 6).
+in the module table and commands to match the actual modules created in step 2-3.
 
 ### 5. Verify the build is green
 
@@ -79,8 +78,6 @@ to launch the app once, or report that no device was available.
 After a green build, suggest as next steps — do not execute them yourself:
 - `git init`, then `android-review`, then an initial commit (the review ledger needs a Git
   repository, and commits of unreviewed Kotlin are blocked)
-- Installing graphify, if the user wants structural-query support for this codebase later
-  (optional, a per-project decision — not required for the skeleton to work)
 
 ## Reference map
 

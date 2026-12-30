@@ -75,19 +75,4 @@ Every Kotlin change goes through three checkpoints:
 - New Gradle module, dependency, or convention plugin change → follow the rules in
   `android-modularization` before editing `settings.gradle.kts` or any `build.gradle.kts`.
 - Compose UI conventions → `android-compose`. Kotlin style → `kotlin-conventions`.
-
-<!--
-## Graphify
-
-Include this section only if the project has graphify installed (a graph.json/graphify-out
-artifact exists in the repo). Delete it entirely otherwise — an absent tool documented as
-present is worse than no mention.
-
-- Query the codebase structurally: `graphify query "<question>"`
-- Explain a specific symbol: `graphify explain "<ClassOrFunctionName>"`
-- Refresh the graph after structural changes: `graphify update`
-- Prefer `graphify query` over `grep`/`find` for structural questions (e.g. "who calls X",
-  "what depends on module Y") — it understands the dependency graph instead of just
-  matching text.
--->
 ```

@@ -41,11 +41,7 @@ Do not proceed to scaffolding on assumptions — wait for the answer.
 Before writing anything, learn how this specific project is actually shaped. Never assume
 the Now in Android (NIA) layout applies.
 
-- **If `graph.json` or `graphify-out/` exists in the project:** use it first —
-  `graphify query "app navigation host"` to find where features are wired in, and
-  `graphify explain "<ExistingFeatureViewModel-or-similar>"` on an existing feature to see
-  its shape.
-- **Else:** Glob `feature/*/` (and `feature/*/*/` for possible api/impl splits), and Grep for
+- Glob `feature/*/` (and `feature/*/*/` for possible api/impl splits), and Grep for
   `NavHost|NavDisplay|entryProvider` to find the navigation graph and existing feature
   registration patterns.
 
