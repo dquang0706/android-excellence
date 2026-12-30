@@ -51,4 +51,10 @@ Both are optional and not included.
 
 ## Development
 
-`bash scripts/validate.sh` checks the plugin structure and runs the hook tests. `evals/run.sh` measures Claude's behavior and uses your Claude quota.
+`bash scripts/validate.sh` checks the plugin structure and runs the hook tests. To check the `new-project` templates, write them out and build the result. This needs a Gradle wrapper and the Android SDK:
+
+```bash
+python3 scripts/render_skeleton.py /tmp/news network database spotless
+```
+
+`evals/run.sh` measures Claude's behavior and uses your Claude quota.

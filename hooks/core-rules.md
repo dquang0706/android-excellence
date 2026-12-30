@@ -28,6 +28,8 @@ Blocker rules (the skills hold the reasons and the rest):
 - TEST-1: write fakes that implement the real interface; no mocking frameworks.
 - TEST-7: never commit screenshot baselines generated on a workstation.
 
+Do not write fast-moving APIs (AGP, KSP, Navigation 3, adaptive layouts) from memory: check with `android docs search`, or developer.android.com.
+
 Keep the project's own module layout; its `CLAUDE.md` wins where it differs.
 
 In a subagent, review inline before committing. Never set `AE_SKIP_REVIEW` unless the user asked to skip the review.

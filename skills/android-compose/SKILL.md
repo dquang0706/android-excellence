@@ -30,4 +30,6 @@ description: Use when writing or modifying Jetpack Compose UI — screens, compo
 | `references/design-system.md` | `core/designsystem` vs `core/ui` split, `NiaButton`/`NiaTheme` excerpts, catalog app pattern — rules UI-1..UI-4 |
 | `references/patterns.md` | Lazy list keys, `remember`/`derivedStateOf`, `collectAsStateWithLifecycle`, adaptive layouts, edge-to-edge insets — rules UI-5..UI-9 |
 
+**Check current docs first.** Adaptive layouts, Material 3 and Navigation 3 change quickly. Before using an API you are not certain about, run `android docs search "<topic>"` and `android docs fetch <kb URL>` if the `android` CLI is installed; otherwise read developer.android.com. The project's own versions decide which API applies.
+
 Read `design-system.md` before adding or consuming a design-system component; read `patterns.md` before writing list, state-collection, or adaptive-layout code in a screen.

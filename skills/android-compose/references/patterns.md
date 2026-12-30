@@ -113,7 +113,7 @@ fun NiaApp(
 
     NavDisplay(
         entries = appState.navigationState.toEntries(entryProvider),
-        sceneStrategy = listDetailStrategy,
+        sceneStrategies = listOf(listDetailStrategy),
         onBack = { navigator.goBack() },
     )
 }

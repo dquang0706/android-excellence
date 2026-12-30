@@ -1,6 +1,6 @@
 {
   "name": "android-excellence",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "description": "Android development best practices distilled from Now in Android: architecture, modularization, Compose, testing, Kotlin conventions — plus feature scaffolding, project bootstrap, verification, and code review workflows, held in place by hooks.",
   "author": { "name": "Ben", "email": "dquang0706@gmail.com" }
 }

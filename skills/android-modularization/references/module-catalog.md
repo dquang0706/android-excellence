@@ -99,7 +99,9 @@ import androidx.navigation3.runtime.NavKey
 import kotlinx.serialization.Serializable
 
 @Serializable
-object ForYouNavKey : NavKey
+data class ForYouNavKey(
+    val linkedNewsResourceId: String? = null,
+) : NavKey
 ```
 
 **Transfer note:** The `NavKey` interface is specific to Navigation 3; under Navigation Compose (2.x) the equivalent would be a `@Serializable` route data class/object used as a type-safe destination. Either way, the module's job is the same: expose an identifier, not behavior.
@@ -129,10 +131,10 @@ class Navigator(val state: NavigationState) {
     }
 
     fun goBack() {
-        when (state.currentKey) {
-            state.startKey -> error("You cannot go back from the start route")
-            state.currentTopLevelKey -> state.topLevelStack.removeLastOrNull()
-            else -> state.currentSubStack.removeLastOrNull()
+        when {
+            !state.isAtTopLevel -> state.currentSubStack.removeLastOrNull()
+            state.currentTopLevelKey == state.startKey -> error("You cannot go back from the start route")
+            else -> state.topLevelStack.removeLastOrNull()
         }
     }
 
@@ -140,9 +142,48 @@ class Navigator(val state: NavigationState) {
 }
 ```
 
-A caller in another feature only needs: `navigator.navigate(ForYouNavKey)` — it imports `ForYouNavKey` from `feature:foryou:api` and `Navigator` from `core:navigation`, and never touches `feature:foryou:impl`.
+A caller in another feature only needs: `navigator.navigate(ForYouNavKey())` — it imports `ForYouNavKey` from `feature:foryou:api` and `Navigator` from `core:navigation`, and never touches `feature:foryou:impl`.
 
 **Transfer note:** `NavKey`/`NavigationState` are Navigation 3 types; under a different navigation library the same rule applies through whatever the library's type-safe destination object is (e.g. a `NavController.navigate(route)` call with a route class imported from the target feature's `api` module). The architectural point — route through a shared navigator using a key type from the target's `api` module — is library-agnostic.
+
+---
+
+### MOD-11: A deep link becomes a `NavKey` at the activity, then follows normal navigation
+
+**Rule:** Match an incoming URI against the target feature's `NavKey` in the activity, and pass the resulting key to the navigation state. Feature screens receive a key, never an `Intent` or a URI. Match only on first creation, not when the activity is recreated.
+
+**Why:** One place decides which links the app accepts, and a screen opened from a link behaves the same as one opened from inside the app. Matching again after a rotation would send the user back to the link's target.
+
+**Example** (Navigation 3 1.2+, condensed from NIA's `MainActivity.kt`):
+
+```kotlin
+// feature:article:api
+@Serializable
+data class ArticleNavKey(val articleId: String) : NavKey
+
+// app: MainActivity.kt
+private val articleDeepLinkMatcher = UriDeepLinkMatcher(
+    uriPattern = DeepLinkUri("https://www.example.com/article/{articleId}"),
+    serializer = ArticleNavKey.serializer(),
+)
+
+// in onCreate()
+val deepLinkKey = if (savedInstanceState == null) {
+    intent.data?.let { uri -> articleDeepLinkMatcher.match(DeepLinkRequest(uri.toString()))?.key }
+} else {
+    null
+}
+// The start destination stays below the target, so Back works.
+val startStack = listOfNotNull(HomeNavKey, deepLinkKey)
+```
+
+- With several patterns, collect every match and take the best: `matchers.mapNotNull { it.match(request) }.maxOrNull()?.key`.
+- Declare an `intent-filter` with `VIEW`, `DEFAULT` and `BROWSABLE` in the app manifest. Add `android:autoVerify="true"` and host `assetlinks.json` if links should open without a chooser.
+- **Treat the arguments as untrusted input.** Anyone can send a link, and `…/article/` matches the pattern above with an empty `articleId`. Validate IDs, handle "not found", and never perform an action such as a purchase or a deletion just because a link was opened.
+- Handle `onNewIntent` as well if the activity uses `singleTop` or `singleTask`.
+- Matching uses `android.net.Uri`, so unit tests need Robolectric.
+
+**Transfer note:** Navigation Compose (2.x) has the same idea in `navDeepLink<Route>(basePath = …)`. For other Navigation 3 patterns, use the dedicated `navigation-3` skill if installed.
 
 ---
 
@@ -152,4 +193,5 @@ A caller in another feature only needs: `navigator.navigate(ForYouNavKey)` — i
 - `feature/foryou/api/build.gradle.kts`, `feature/foryou/impl/build.gradle.kts`
 - `feature/foryou/api/src/main/kotlin/.../navigation/ForYouNavKey.kt`
 - `core/navigation/src/main/kotlin/.../Navigator.kt`
+- `app/src/main/kotlin/.../MainActivity.kt` (deep links)
 - `core/` module directory listing

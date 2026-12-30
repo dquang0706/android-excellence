@@ -22,6 +22,7 @@ Ask a single message covering all of:
 - **Minimum SDK** (`{{MIN_SDK}}`) — if unsure, default to `24`.
 - **Needs network?** (yes/no) — adds `core/network`.
 - **Needs local database?** (yes/no) — adds `core/database`.
+- **Enforced formatting?** (yes/no) — adds Spotless with ktlint.
 
 Do not scaffold anything until this is answered.
 
@@ -43,22 +44,17 @@ benchmarks, screenshot testing, or an `api`/`impl` split per feature — that's 
 shape, not this skeleton's. A single feature module is enough until the project actually
 grows a second feature (at which point `new-feature` and `android-modularization` take over).
 
-### 3. Generate the Gradle skeleton
+### 3. Generate the project files
 
-Read `references/gradle-skeleton.md` and write each templated file to the new project,
-substituting `{{PACKAGE}}`, `{{APP_NAME}}`, `{{MIN_SDK}}` (and `{{VARIANT}}` only if flavors
-were explicitly requested — this skeleton has none by default). This produces:
+Read `references/gradle-skeleton.md`. For every heading that is a file path, write that file,
+filling in the placeholders and keeping or dropping the optional parts as the file explains.
+The options are `network` and `database` from step 1, plus `spotless` if the user wants
+enforced formatting.
 
-- `settings.gradle.kts`, `gradle/libs.versions.toml`
-- `build-logic/settings.gradle.kts`, `build-logic/convention/build.gradle.kts`
-- 4 convention plugins (`android-application`, `android-library`, `android-feature`, `hilt`)
-  plus the shared `KotlinAndroid.kt` configure function
-- root `build.gradle.kts`
-- one `build.gradle.kts` per module type actually used (app / core library / feature)
-- `AndroidManifest.xml`, `MainActivity`, a theme stub
+Then create the Gradle wrapper, following the instructions under
+`gradle/wrapper/gradle-wrapper.properties`.
 
-Skip any block in the reference file gated behind "only if network/database/flavors" that
-doesn't apply to this project's answers from step 1.
+Check that no `{{`, `>>>` or `<<<` is left in the generated files.
 
 ### 4. Generate CLAUDE.md
 
@@ -67,9 +63,9 @@ in the module table and commands to match the actual modules created in step 2-3
 
 ### 5. Verify the build is green
 
-Run `./gradlew assembleDebug` (or the flavor-specific variant, e.g.
-`./gradlew assemble{{VARIANT}}Debug`, only if flavors were requested). This must succeed
-before handing off — a skeleton that doesn't compile is worse than no skeleton. If it fails,
+If Spotless was added, run `./gradlew spotlessApply` once: import order depends on the package
+name. Then run `./gradlew assembleDebug testDebugUnitTest assembleRelease`. All of it must
+succeed before handing off — a skeleton that doesn't compile is worse than no skeleton. If it fails,
 fix the generated files and re-run; do not hand off a red build. Then follow `android-verify`
 to launch the app once, or report that no device was available.
 
@@ -83,5 +79,5 @@ After a green build, suggest as next steps — do not execute them yourself:
 
 | File | Covers |
 |---|---|
-| `references/gradle-skeleton.md` | Copy-paste template versions of every Gradle/Kotlin file this skill generates |
+| `references/gradle-skeleton.md` | The complete content of every file this skill generates |
 | `references/claude-md-template.md` | Template for the generated project's own `CLAUDE.md` |

@@ -51,6 +51,8 @@ abstract class AndroidLibraryConventionPlugin : Plugin<Project> {
 }
 ```
 
+**Built-in Kotlin:** since AGP 9, the Android plugins compile Kotlin themselves. Do not apply `org.jetbrains.kotlin.android`; AGP 9 fails with "no longer required for Kotlin support". Pure JVM modules still apply `org.jetbrains.kotlin.jvm`. For upgrading an older project, use the `agp-9-upgrade` skill if installed.
+
 **Transfer note:** The AGP `LibraryExtension` configuration is Android-Gradle-specific and applies unchanged regardless of DI/networking choices; only the dependency list at the bottom would change if you swap libraries (e.g. add Koin's Gradle-side dependency instead of Hilt's).
 
 ---
@@ -133,7 +135,7 @@ NIA's plugin menu (`build-logic/convention/src/main/kotlin/`):
 
 ```toml
 [versions]
-androidGradlePlugin = "9.0.0"
+androidGradlePlugin = "9.3.2"
 hilt = "2.59"
 
 [libraries]
@@ -147,6 +149,31 @@ nowinandroid-android-library = { id = "nowinandroid.android.library" }
 Note the project's own convention plugins (`nowinandroid-android-library`, etc.) are listed under `[plugins]` with no `version.ref` — they're resolved from the included `build-logic` build, not an external repository.
 
 **Transfer note:** The three-section TOML structure is a standard Gradle version-catalog feature, independent of any Android-specific stack choice; only the actual library/plugin coordinates would change for a different DI/networking stack.
+
+---
+
+### MOD-10: Gradle problems fail the build when they are introduced
+
+**Rule:** Turn on the configuration cache and make its problems errors, in `gradle.properties`:
+
+```properties
+org.gradle.parallel=true
+org.gradle.caching=true
+org.gradle.configuration-cache=true
+org.gradle.configuration-cache.problems=fail
+```
+
+**Why:** The configuration cache skips configuring every module on each build, which matters more as modules are added. As a warning, incompatible build logic accumulates unnoticed until the cache is useless. As an error, it is fixed by whoever adds it.
+
+**Transfer note:** On an existing project, start with `problems=warn`, fix what is reported, then switch to `fail`. NIA also sets `org.gradle.isolated-projects=true`; enable that only once every plugin the project uses supports it.
+
+---
+
+### MOD-12: Upgrade AGP, Kotlin, KSP and Hilt together, and prove it with a build
+
+**Rule:** Treat these four as one unit, together with `compileSdk`. After changing any of them, build debug **and** release and run the unit tests before committing.
+
+**Why:** "Latest of everything" often does not work. For example, Hilt 2.61 rejects classes compiled with Kotlin 2.5, although both were the newest releases in December 2026. Recent Compose versions also require a newer `compileSdk`. These failures appear at build time only, and R8 problems only in release builds.
 
 ---
 

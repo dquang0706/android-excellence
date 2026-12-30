@@ -64,4 +64,4 @@ Add a `CLAUDE.md` with your build and test commands. Run `/init`, or start from 
 
 - [How it works](docs/how-it-works.md): skills, hooks, limits, and using it with other plugins
 - [Test results](docs/evals/2026-12-30-v0.2.md): v0.2 compared with v0.1
-- **Next:** newer library versions (v0.3), then GitHub Actions setup (v0.4)
+- **Next:** GitHub Actions setup (v0.4)

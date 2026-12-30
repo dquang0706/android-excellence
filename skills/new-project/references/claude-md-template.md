@@ -43,7 +43,7 @@ Every Kotlin change goes through three checkpoints:
 | Module | Purpose |
 |---|---|
 | `app` | Application entry point, `MainActivity`, wires feature modules together |
-| `core:model` | Plain Kotlin data classes shared across features |
+| `core:model` | Plain Kotlin data classes shared across features (JVM module, no Android) |
 | `core:designsystem` | Compose theme, reusable UI components |
 | `feature:sample` | Sample feature module — rename or replace as the project grows |
 | `core:data` | Repository layer (only if network or database was requested) |
